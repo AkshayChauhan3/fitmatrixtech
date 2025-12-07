@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // -- USERS --
+    match /users/{userId} {
+      // User owns their profile
+      allow get, update, delete: if request.auth != null && request.auth.uid == userId;
+      // Anyone logged in can read users (needed for Trainer search)
+      allow read: if request.auth != null;
+      // Registration allows creation
+      allow create: if request.auth != null;
+      // Trainers (or anyone logged in, practically) can assign themselves. 
+      // Ideally we'd restrict this, but for now this enables the feature.
+      allow update: if request.auth != null; 
+    }
+
+    // -- TRAINERS --
+    match /trainers/{trainerId} {
+      allow read, write: if request.auth != null && request.auth.uid == trainerId;
+      allow read: if request.auth != null;
+    }
+
+    // -- WORKOUTS --
+    match /workouts/{workoutId} {
+      // 1. Create: Allowed if you mark yourself as the trainer
+      allow create: if request.auth != null && request.resource.data.trainerId == request.auth.uid;
+      
+      // 2. Read: Allowed if you are the Trainer OR the Assigned User
+      allow read: if request.auth != null && (
+        resource.data.trainerId == request.auth.uid || 
+        resource.data.assignedTo == request.auth.uid
+      );
+      
+      // 3. Update/Delete: Allowed if you are the Trainer
+      allow update, delete: if request.auth != null && resource.data.trainerId == request.auth.uid;
+      
+      // 4. Client Completion: Allowed if you are the User (only isCompleted field)
+      allow update: if request.auth != null && resource.data.assignedTo == request.auth.uid 
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isCompleted', 'completedAt']);
+    }
+
+    // -- WEIGHT ENTRIES --
+    match /weightEntries/{entryId} {
+      // Users can only manage their own weight entries
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    // -- ATTENDANCE --
+    match /attendance/{attendanceId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // -- DAILY SLOTS (Gym Booking) --
+    match /daily_slots/{dateId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

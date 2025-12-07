@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "653379989726",
+    "project_id": "fitmatrixtech",
+    "storage_bucket": "fitmatrixtech.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:653379989726:android:577837426b8d428211124f",
+        "android_client_info": {
+          "package_name": "com.example.fitmatrixtech"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAeDmrLRfo_Vf4kt9cFk_Y6lZdSI73w2L4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
